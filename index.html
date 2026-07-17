@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>研究所準備</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f7f4ee;
+    --desk:#dce4ec;
+    --ink:#3a4252;
+    --ink-soft:#7b8494;
+    --line:#e3ddd2;
+    --mon:#f6c9c9; --tue:#f9dcb8; --wed:#f7eeb4;
+    --thu:#c9e4c5; --fri:#c3dcf1; --sat:#d9cdf0; --sun:#f2c9de;
+    --sticky:#fff3a8;
+    --sticky-line:#e8cf6a;
+    --accent:#5b7fb9;
+    --done:#9aa5b5;
+    font-size:15px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Noto Sans TC",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 15% 10%, #e9eff6 0, transparent 45%),
+      radial-gradient(circle at 85% 90%, #e6ecf3 0, transparent 45%),
+      var(--desk);
+    min-height:100vh;
+    padding:28px 18px 60px;
+  }
+  .wrap{max-width:1240px;margin:0 auto}
+
+  /* ── header ── */
+  header{text-align:center;margin-bottom:26px;position:relative}
+  header h1{
+    font-family:"LXGW WenKai TC",serif;
+    font-size:2.3rem;letter-spacing:.18em;
+    display:inline-block;position:relative;padding:0 .4em;
+  }
+  header h1::after{
+    content:"";position:absolute;left:0;right:0;bottom:.12em;height:.5em;
+    background:linear-gradient(90deg,var(--mon),var(--wed),var(--fri),var(--sun));
+    opacity:.55;z-index:-1;border-radius:3px;transform:rotate(-.6deg);
+  }
+  header p{color:var(--ink-soft);margin-top:8px;letter-spacing:.08em;font-size:.9rem}
+  .save-hint{margin-top:6px;font-size:.78rem;color:var(--ink-soft);min-height:1.2em;transition:opacity .4s}
+  .quote{
+    margin:14px auto 0;max-width:620px;
+    font-family:"LXGW WenKai TC",serif;font-size:1.02rem;letter-spacing:.06em;
+    color:#5a6478;background:rgba(255,255,255,.65);
+    border:1px dashed #b9c5d6;border-radius:999px;
+    padding:9px 22px;cursor:pointer;line-height:1.6;
+    transition:transform .15s, background .15s;user-select:none;
+  }
+  .quote:hover{transform:translateY(-1px);background:rgba(255,255,255,.9)}
+  .quote small{display:block;font-size:.72rem;color:#9aa5b5;letter-spacing:.15em;font-family:"Noto Sans TC"}
+
+  /* ── paper card ── */
+  .card{
+    background:var(--paper);
+    border-radius:14px;
+    box-shadow:0 2px 4px rgba(60,70,90,.08),0 14px 34px rgba(60,70,90,.14);
+    padding:22px;
+    position:relative;
+  }
+  .card + .card{margin-top:26px}
+
+  /* washi tape */
+  .tape{
+    position:absolute;width:110px;height:26px;top:-13px;left:50%;
+    transform:translateX(-50%) rotate(-2deg);
+    background:repeating-linear-gradient(45deg,#aec6e8 0 8px,#bcd2ef 8px 16px);
+    opacity:.85;border-radius:2px;
+    box-shadow:0 1px 3px rgba(0,0,0,.12);
+  }
+  .tape.pink{background:repeating-linear-gradient(45deg,#f0b9c8 0 8px,#f6cbd7 8px 16px)}
+  .tape.left{left:12%;transform:rotate(-6deg)}
+  .tape.right{left:auto;right:6%;transform:rotate(5deg)}
+
+  .card h2{
+    font-family:"LXGW WenKai TC",serif;
+    font-size:1.35rem;letter-spacing:.14em;
+    margin-bottom:14px;display:flex;align-items:center;gap:.5em;
+  }
+  .card h2 .dot{width:.55em;height:.55em;border-radius:50%;background:var(--accent);flex:none}
+
+  /* ── timetable ── */
+  .scroller{overflow-x:auto;padding-bottom:6px}
+  table.timetable{
+    border-collapse:separate;border-spacing:0;
+    min-width:920px;width:100%;
+    font-size:.85rem;
+  }
+  .timetable th,.timetable td{border:1px solid var(--line)}
+  .timetable thead th{
+    padding:9px 6px;font-size:.95rem;letter-spacing:.1em;
+    font-family:"LXGW WenKai TC",serif;font-weight:700;
+    position:sticky;top:0;
+  }
+  .timetable thead th:first-child{background:var(--paper);width:74px}
+  .timetable th.d0{background:var(--mon)} .timetable th.d1{background:var(--tue)}
+  .timetable th.d2{background:var(--wed)} .timetable th.d3{background:var(--thu)}
+  .timetable th.d4{background:var(--fri)} .timetable th.d5{background:var(--sat)}
+  .timetable th.d6{background:var(--sun)}
+  .timetable thead tr th:first-child{border-top-left-radius:10px}
+  .timetable thead tr th:last-child{border-top-right-radius:10px}
+  .time-cell{
+    text-align:center;color:var(--ink-soft);background:#f1ede4;
+    font-variant-numeric:tabular-nums;padding:4px 6px;white-space:nowrap;
+    font-size:.78rem;
+  }
+  .slot{
+    min-width:110px;height:40px;vertical-align:top;background:#fffdf8;
+    transition:background .15s;
+  }
+  .slot > div{
+    width:100%;min-height:38px;padding:4px 6px;outline:none;
+    line-height:1.35;word-break:break-word;
+  }
+  .slot > div:empty::before{content:"";display:block}
+  .slot:focus-within{background:#fdf7df;box-shadow:inset 0 0 0 2px var(--sticky-line)}
+  .slot.filled{background:#fbf6ea}
+  tr:nth-child(even) .slot{background:#fdfaf3}
+  tr:nth-child(even) .slot.filled{background:#fbf6ea}
+
+  /* ── 網址收藏 ── */
+  .linkboard .adder-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .linkboard .adder-row input{
+    border:1px solid var(--line);border-radius:8px;background:#fffdf8;
+    padding:9px 12px;font:inherit;font-size:.88rem;outline:none;
+  }
+  .linkboard .adder-row input:focus{border-color:var(--accent)}
+  .linkboard .name-in{flex:1;min-width:130px}
+  .linkboard .url-in{flex:2;min-width:180px}
+  .linkboard .add-link{
+    font-family:inherit;font-size:.88rem;font-weight:500;border:none;border-radius:8px;
+    padding:9px 20px;cursor:pointer;color:#fff;background:var(--accent);letter-spacing:.06em;
+    box-shadow:0 2px 6px rgba(91,127,185,.3);transition:transform .12s;
+  }
+  .linkboard .add-link:hover{transform:translateY(-1px)}
+  .link-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;min-height:120px}
+  .link-chip{
+    position:relative;border-radius:10px;padding:12px 30px 12px 14px;cursor:pointer;
+    border:1px solid rgba(0,0,0,.05);
+    box-shadow:0 1px 3px rgba(60,70,90,.1);
+    transition:transform .13s, box-shadow .13s;
+  }
+  .link-chip:hover{transform:translateY(-2px);box-shadow:0 5px 12px rgba(60,70,90,.16)}
+  .link-chip .l-name{
+    font-weight:700;font-size:.92rem;line-height:1.35;word-break:break-word;
+    display:flex;gap:.4em;align-items:baseline;
+  }
+  .link-chip .l-host{margin-top:4px;font-size:.72rem;color:rgba(58,66,82,.55);word-break:break-all}
+  .link-chip .l-del{
+    position:absolute;top:6px;right:6px;border:none;background:none;cursor:pointer;
+    color:rgba(58,66,82,.35);font-size:.85rem;line-height:1;padding:3px;
+  }
+  .link-chip .l-del:hover{color:#b0705f}
+  .link-empty{
+    grid-column:1/-1;display:flex;align-items:center;justify-content:center;
+    color:#c9c1b2;font-size:.85rem;letter-spacing:.06em;min-height:110px;
+    border:1.5px dashed var(--line);border-radius:10px;
+  }
+
+  /* ── todos ── */
+  .todo-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  .clear-btn{
+    font-family:inherit;font-size:.88rem;font-weight:500;
+    padding:8px 18px;border:none;border-radius:999px;cursor:pointer;
+    color:#fff;background:var(--accent);letter-spacing:.06em;
+    box-shadow:0 2px 6px rgba(91,127,185,.35);
+    transition:transform .12s, box-shadow .12s;
+  }
+  .clear-btn:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(91,127,185,.4)}
+  .clear-btn:active{transform:translateY(0)}
+  .todo-grid{
+    display:grid;grid-template-columns:repeat(7,minmax(158px,1fr));gap:12px;
+    min-width:920px;
+  }
+  .day-todo{
+    border-radius:10px;background:#fffdf8;border:1px solid var(--line);
+    overflow:hidden;display:flex;flex-direction:column;
+  }
+  .day-todo .head{
+    padding:7px 10px;font-family:"LXGW WenKai TC",serif;font-weight:700;
+    letter-spacing:.12em;font-size:.95rem;display:flex;justify-content:space-between;align-items:center;
+  }
+  .day-todo .head .count{font-family:"Noto Sans TC";font-size:.72rem;color:var(--ink);opacity:.55;letter-spacing:0}
+  .day-todo.d0 .head{background:var(--mon)} .day-todo.d1 .head{background:var(--tue)}
+  .day-todo.d2 .head{background:var(--wed)} .day-todo.d3 .head{background:var(--thu)}
+  .day-todo.d4 .head{background:var(--fri)} .day-todo.d5 .head{background:var(--sat)}
+  .day-todo.d6 .head{background:var(--sun)}
+  .day-todo ul{list-style:none;padding:8px 8px 4px;flex:1;min-height:70px}
+  .day-todo li{
+    display:flex;align-items:flex-start;gap:7px;padding:4px 2px;
+    font-size:.85rem;line-height:1.4;border-bottom:1px dashed #eee7d8;
+  }
+  .day-todo li:last-child{border-bottom:none}
+  .day-todo input[type=checkbox]{
+    appearance:none;width:16px;height:16px;flex:none;margin-top:2px;
+    border:1.6px solid var(--accent);border-radius:4px;cursor:pointer;position:relative;
+    background:#fff;transition:background .15s;
+  }
+  .day-todo input[type=checkbox]:checked{background:var(--accent)}
+  .day-todo input[type=checkbox]:checked::after{
+    content:"✓";position:absolute;inset:0;color:#fff;font-size:11px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .day-todo li.done span{color:var(--done);text-decoration:line-through}
+  .day-todo li .del{
+    margin-left:auto;border:none;background:none;color:#c8beb0;cursor:pointer;
+    font-size:.9rem;padding:0 2px;line-height:1;flex:none;
+  }
+  .day-todo li .del:hover{color:#b0705f}
+  .day-todo .adder{display:flex;border-top:1px solid var(--line)}
+  .day-todo .adder input{
+    flex:1;border:none;background:transparent;padding:8px 9px;font:inherit;font-size:.83rem;outline:none;min-width:0;
+  }
+  .day-todo .adder button{
+    border:none;background:none;color:var(--accent);font-size:1.15rem;cursor:pointer;padding:0 10px;flex:none;
+  }
+  .empty-tip{color:#c9c1b2;font-size:.78rem;text-align:center;padding:14px 4px;letter-spacing:.05em}
+
+  /* ── bottom: sticky note + notes ── */
+  .bottom{display:grid;grid-template-columns:1fr 1.2fr;gap:26px;margin-top:26px;align-items:start}
+  @media(max-width:860px){.bottom{grid-template-columns:1fr}}
+
+  .sticky{
+    background:var(--sticky);
+    border-radius:4px;
+    transform:rotate(-1.3deg);
+    box-shadow:2px 6px 16px rgba(90,80,20,.22);
+    padding:20px 20px 24px;position:relative;
+  }
+  .sticky::before{
+    content:"";position:absolute;right:0;bottom:0;
+    border-style:solid;border-width:0 0 26px 26px;
+    border-color:transparent transparent rgba(0,0,0,.10) transparent;
+    filter:blur(.3px);
+  }
+  .sticky h2{font-family:"LXGW WenKai TC",serif;font-size:1.25rem;letter-spacing:.15em;margin-bottom:10px;display:flex;gap:.4em;align-items:center}
+  .sticky textarea{
+    width:100%;min-height:300px;border:none;background:
+      repeating-linear-gradient(transparent 0 29px, var(--sticky-line) 29px 30px);
+    background-attachment:local;
+    line-height:30px;font-family:"LXGW WenKai TC",serif;font-size:1.05rem;
+    color:#5c4d17;outline:none;resize:vertical;letter-spacing:.03em;
+  }
+  .sticky textarea::placeholder{color:#c7ad55}
+
+  .notes{padding-top:24px}
+  .notes textarea{
+    width:100%;min-height:300px;border:none;outline:none;resize:vertical;
+    font:inherit;font-size:.95rem;line-height:26px;color:var(--ink);
+    background:
+      repeating-linear-gradient(transparent 0 25px, #e7e1d4 25px 26px);
+    background-attachment:local;
+  }
+  .notes textarea::placeholder{color:#c2bcae}
+
+  footer{text-align:center;margin-top:34px;color:var(--ink-soft);font-size:.78rem;letter-spacing:.1em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎓 研究所準備</h1>
+    <p>WEEKLY PLANNER ｜ 8:00 – 24:00</p>
+    <div class="quote" id="quoteBox" title="點我換一句"></div>
+    <div class="save-hint" id="saveHint"></div>
+  </header>
+
+  <!-- 課表 -->
+  <section class="card">
+    <div class="tape"></div>
+    <h2><span class="dot"></span>每週課表</h2>
+    <div class="scroller">
+      <table class="timetable">
+        <thead>
+          <tr>
+            <th>時間</th>
+            <th class="d0">週一</th><th class="d1">週二</th><th class="d2">週三</th>
+            <th class="d3">週四</th><th class="d4">週五</th><th class="d5">週六</th><th class="d6">週日</th>
+          </tr>
+        </thead>
+        <tbody id="ttBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 待辦 -->
+  <section class="card">
+    <div class="tape pink left"></div>
+    <div class="todo-toolbar">
+      <h2 style="margin:0"><span class="dot" style="background:#d38aa6"></span>每日待辦</h2>
+      <button class="clear-btn" id="clearDone">🧹 一鍵清除已完成</button>
+    </div>
+    <div class="scroller">
+      <div class="todo-grid" id="todoGrid"></div>
+    </div>
+  </section>
+
+  <!-- 便利貼 + 筆記 -->
+  <div class="bottom">
+    <div class="sticky">
+      <h2>📌 本週任務</h2>
+      <textarea id="weeklyNote" placeholder="這週想完成的事，自由寫下來吧⋯"></textarea>
+    </div>
+    <section class="card notes">
+      <div class="tape right"></div>
+      <h2><span class="dot" style="background:#8aab84"></span>筆記欄</h2>
+      <textarea id="freeNote" placeholder="靈感、提醒、隨手記⋯"></textarea>
+    </section>
+  </div>
+
+  <!-- 網址收藏 -->
+  <section class="card linkboard" style="margin-top:26px">
+    <div class="tape"></div>
+    <h2><span class="dot" style="background:#c79a5b"></span>🔗 網址收藏</h2>
+    <div class="adder-row">
+      <input class="name-in" id="linkName" placeholder="名稱(例:線性代數線上課)">
+      <input class="url-in" id="linkUrl" placeholder="貼上網址 https://…">
+      <button class="add-link" id="addLink">＋ 加入</button>
+    </div>
+    <div class="link-grid" id="linkGrid"></div>
+  </section>
+
+  <footer>✎ 內容會自動儲存 ✎</footer>
+</div>
+
+<script>
+const DAYS=["週一","週二","週三","週四","週五","週六","週日"];
+const HOURS=[];for(let h=8;h<24;h++)HOURS.push(h);
+const KEY="weekly_planner_v1";
+
+let state={schedule:{},todos:{0:[],1:[],2:[],3:[],4:[],5:[],6:[]},weekly:"",notes:""};
+let saveTimer=null;
+
+const hint=document.getElementById("saveHint");
+function showHint(t){hint.textContent=t;hint.style.opacity=1;setTimeout(()=>hint.style.opacity=0,1800);}
+
+/* ── 匯入的預設課表（你的讀書計畫）── */
+const R=(h,vals)=>{const o={};for(const d in vals)o[d+"-"+h]=vals[d];return o;};
+const DEFAULT_SCHEDULE={
+  ...R(8, {5:"一年一份數學",6:"一年一份數學"}),
+  ...R(9, {0:"離散數學題庫班",1:"物件導向程式設計",2:"高階英文字彙習得與應用",5:"檢討加複習",6:"檢討加複習"}),
+  ...R(10,{0:"離散數學題庫班",1:"考古題軟體(100min)",2:"高階英文字彙習得與應用",3:"考古題硬體(100min)",4:"物件導向程式設計",5:"一年一份軟體",6:"一年一份軟體"}),
+  ...R(11,{0:"離散數學題庫班",1:"檢討加複習",2:"高階英文字彙習得與應用",3:"檢討加複習",4:"物件導向程式設計",5:"檢討加複習",6:"檢討加複習"}),
+  ...R(12,{0:"考古題數學類(100min)",1:"檢討加複習",2:"彈性時間",3:"檢討加複習",4:"資料結構題庫班",5:"一年一份硬體",6:"一年一份硬體"}),
+  ...R(13,{0:"檢討加複習",1:"AI輔助翻譯與人機協作",2:"彈性時間",3:"中英進階口譯",4:"資料結構題庫班",5:"檢討加複習",6:"檢討加複習"}),
+  ...R(14,{0:"檢討加複習",1:"AI輔助翻譯與人機協作",2:"彈性時間",3:"中英進階口譯",4:"資料結構題庫班",5:"檢討加複習",6:"檢討加複習"}),
+  ...R(15,{0:"計算機概論",1:"檢討加複習",2:"彈性時間",3:"彈性時間",4:"資料結構題庫班",5:"檢討加複習",6:"檢討加複習"}),
+  ...R(16,{0:"計算機概論",1:"計算機概論",2:"彈性時間",3:"彈性時間",4:"演算法題庫班",5:"檢討加複習",6:"檢討加複習"}),
+  ...R(17,{5:"檢討加複習",6:"檢討加複習"}),
+  ...R(18,{1:"作業系統題庫班",2:"線性代數題庫班",3:"計組計結題庫班"}),
+  ...R(19,{1:"作業系統題庫班",2:"線性代數題庫班",3:"計組計結題庫班"}),
+  ...R(20,{1:"作業系統題庫班",2:"線性代數題庫班",3:"計組計結題庫班"}),
+  ...R(21,{1:"作業系統題庫班",2:"線性代數題庫班",3:"計組計結題庫班"})
+};
+
+/* ── 儲存層:Claude 雲端優先,否則用瀏覽器 localStorage ── */
+const hasCloud=(typeof window.storage==="object"&&window.storage&&typeof window.storage.get==="function");
+async function storeLoad(){
+  if(hasCloud){
+    const r=await window.storage.get(KEY);
+    return r&&r.value?r.value:null;
+  }
+  return localStorage.getItem(KEY);
+}
+async function storeSave(str){
+  if(hasCloud){await window.storage.set(KEY,str);}
+  else{localStorage.setItem(KEY,str);}
+}
+
+async function load(){
+  try{
+    const v=await storeLoad();
+    if(v){const d=JSON.parse(v);state={...state,...d,todos:{...state.todos,...(d.todos||{})}};}
+  }catch(e){/* 尚無資料 */}
+  state.schedule={...DEFAULT_SCHEDULE,...(state.schedule||{})};
+  if(!Array.isArray(state.linkList))state.linkList=[];
+  render();
+}
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    try{await storeSave(JSON.stringify(state));showHint(hasCloud?"✓ 已儲存":"✓ 已儲存(此瀏覽器)");}
+    catch(e){showHint("⚠ 儲存失敗（內容仍保留在畫面上）");}
+  },600);
+}
+
+/* ── 課表 ── */
+function buildTimetable(){
+  const tb=document.getElementById("ttBody");tb.innerHTML="";
+  HOURS.forEach(h=>{
+    const tr=document.createElement("tr");
+    const tc=document.createElement("td");
+    tc.className="time-cell";
+    tc.textContent=(h===18?"18:30–19:00":String(h).padStart(2,"0")+":00–"+String(h+1).padStart(2,"0")+":00");
+    tr.appendChild(tc);
+    for(let d=0;d<7;d++){
+      const td=document.createElement("td");td.className="slot";
+      const div=document.createElement("div");
+      div.contentEditable="true";div.spellcheck=false;
+      const k=d+"-"+h;
+      div.textContent=state.schedule[k]||"";
+      if(div.textContent)td.classList.add("filled");
+      div.addEventListener("input",()=>{
+        state.schedule[k]=div.textContent.trim();
+        td.classList.toggle("filled",!!state.schedule[k]);
+        scheduleSave();
+      });
+      td.appendChild(div);tr.appendChild(td);
+    }
+    tb.appendChild(tr);
+  });
+}
+
+/* ── 待辦 ── */
+function buildTodos(){
+  const grid=document.getElementById("todoGrid");grid.innerHTML="";
+  DAYS.forEach((name,d)=>{
+    const box=document.createElement("div");box.className="day-todo d"+d;
+    const list=state.todos[d]||[];
+    const doneN=list.filter(t=>t.done).length;
+    const head=document.createElement("div");head.className="head";
+    head.innerHTML=`<span>${name}</span><span class="count">${doneN}/${list.length}</span>`;
+    box.appendChild(head);
+
+    const ul=document.createElement("ul");
+    if(!list.length){
+      const tip=document.createElement("div");tip.className="empty-tip";tip.textContent="還沒有待辦 ♪";ul.appendChild(tip);
+    }
+    list.forEach(item=>{
+      const li=document.createElement("li");if(item.done)li.classList.add("done");
+      const cb=document.createElement("input");cb.type="checkbox";cb.checked=item.done;
+      cb.addEventListener("change",()=>{item.done=cb.checked;scheduleSave();buildTodos();});
+      const sp=document.createElement("span");sp.textContent=item.text;
+      const del=document.createElement("button");del.className="del";del.textContent="✕";del.title="刪除";
+      del.addEventListener("click",()=>{state.todos[d]=state.todos[d].filter(t=>t!==item);scheduleSave();buildTodos();});
+      li.append(cb,sp,del);ul.appendChild(li);
+    });
+    box.appendChild(ul);
+
+    const adder=document.createElement("div");adder.className="adder";
+    const inp=document.createElement("input");inp.placeholder="新增待辦⋯";
+    const add=document.createElement("button");add.textContent="＋";add.title="新增";
+    function doAdd(){
+      const v=inp.value.trim();if(!v)return;
+      state.todos[d].push({id:Date.now()+"-"+Math.random().toString(36).slice(2,6),text:v,done:false});
+      inp.value="";scheduleSave();buildTodos();
+      grid.querySelectorAll(".day-todo")[d].querySelector(".adder input").focus();
+    }
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter")doAdd();});
+    add.addEventListener("click",doAdd);
+    adder.append(inp,add);box.appendChild(adder);
+    grid.appendChild(box);
+  });
+}
+document.getElementById("clearDone").addEventListener("click",()=>{
+  let n=0;
+  for(let d=0;d<7;d++){
+    const before=state.todos[d].length;
+    state.todos[d]=state.todos[d].filter(t=>!t.done);
+    n+=before-state.todos[d].length;
+  }
+  scheduleSave();buildTodos();
+  showHint(n?`🧹 已清除 ${n} 項完成的待辦`:"沒有已完成的待辦喔");
+});
+
+/* ── 便利貼 & 筆記 ── */
+const wk=document.getElementById("weeklyNote"),fn=document.getElementById("freeNote");
+wk.addEventListener("input",()=>{state.weekly=wk.value;scheduleSave();});
+fn.addEventListener("input",()=>{state.notes=fn.value;scheduleSave();});
+
+/* ── 網址收藏 ── */
+const CHIP_COLORS=["var(--mon)","var(--tue)","var(--wed)","var(--thu)","var(--fri)","var(--sat)","var(--sun)"];
+function normalizeUrl(u){u=(u||"").trim();if(u&&!/^https?:\/\//i.test(u))u="https://"+u;return u;}
+function buildLinks(){
+  const grid=document.getElementById("linkGrid");grid.innerHTML="";
+  const list=state.linkList||[];
+  if(!list.length){
+    const e=document.createElement("div");e.className="link-empty";
+    e.textContent="還沒有收藏的網址,把常用的課程或題庫連結加進來吧 ♪";
+    grid.appendChild(e);return;
+  }
+  list.forEach((item,i)=>{
+    const chip=document.createElement("div");chip.className="link-chip";
+    chip.style.background=CHIP_COLORS[i%CHIP_COLORS.length];
+    let host="";try{host=new URL(normalizeUrl(item.url)).hostname;}catch(e){host=item.url;}
+    const nm=document.createElement("div");nm.className="l-name";nm.textContent="🔖 "+(item.name||host);
+    const hs=document.createElement("div");hs.className="l-host";hs.textContent=host+" ↗";
+    const del=document.createElement("button");del.className="l-del";del.textContent="✕";del.title="移除";
+    del.addEventListener("click",ev=>{ev.stopPropagation();state.linkList.splice(i,1);scheduleSave();buildLinks();});
+    chip.addEventListener("click",()=>{const u=normalizeUrl(item.url);if(u)window.open(u,"_blank");});
+    chip.append(nm,hs,del);grid.appendChild(chip);
+  });
+}
+const linkName=document.getElementById("linkName"),linkUrl=document.getElementById("linkUrl");
+function addLinkEntry(){
+  const u=linkUrl.value.trim();
+  if(!u){showHint("要先貼上網址喔");linkUrl.focus();return;}
+  state.linkList.push({name:linkName.value.trim(),url:u});
+  linkName.value="";linkUrl.value="";
+  scheduleSave();buildLinks();linkName.focus();
+}
+document.getElementById("addLink").addEventListener("click",addLinkEntry);
+linkUrl.addEventListener("keydown",e=>{if(e.key==="Enter")addLinkEntry();});
+linkName.addEventListener("keydown",e=>{if(e.key==="Enter")linkUrl.focus();});
+
+function render(){buildTimetable();buildTodos();buildLinks();wk.value=state.weekly||"";fn.value=state.notes||"";}
+
+/* ── 每日一句 ── */
+const QUOTES=[
+  ["「學而不思則罔，思而不學則殆。」","— 孔子"],
+  ["「不積跬步，無以至千里；不積小流，無以成江海。」","— 荀子"],
+  ["「路漫漫其修遠兮，吾將上下而求索。」","— 屈原"],
+  ["「繩鋸木斷，水滴石穿。」","—《漢書》"],
+  ["「鍥而不舍，金石可鏤。」","— 荀子"],
+  ["今天的一小時，是明年上榜的一小步。","— 加油！"]
+];
+const qBox=document.getElementById("quoteBox");
+let qi=Math.floor(Math.random()*QUOTES.length);
+function showQuote(){qBox.innerHTML=QUOTES[qi][0]+"<small>"+QUOTES[qi][1]+"　·　點我換一句</small>";}
+qBox.addEventListener("click",()=>{qi=(qi+1)%QUOTES.length;showQuote();});
+showQuote();
+
+load();
+</script>
+</body>
+</html>
