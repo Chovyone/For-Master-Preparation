@@ -263,6 +263,31 @@
   .notes textarea::placeholder{color:#c2bcae}
 
   footer{text-align:center;margin-top:34px;color:var(--ink-soft);font-size:.78rem;letter-spacing:.1em}
+
+  [hidden]{display:none!important}
+  .view-switch{display:flex;gap:10px;margin:0 0 24px;justify-content:center;flex-wrap:wrap}
+  .view-switch button,.exam-months button{font:inherit;font-size:1rem;padding:10px 20px;border:1px solid var(--accent);border-radius:999px;background:var(--paper);color:var(--ink);cursor:pointer}
+  .view-switch button[aria-selected="true"],.exam-months button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .exam-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+  .exam-months{display:flex;gap:8px;flex-wrap:wrap}
+  .exam-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+  .exam-weekday{text-align:center;padding:6px;font-size:1rem}
+  .exam-day{font:inherit;color:var(--ink);text-align:left;border:1px solid var(--line);border-radius:8px;background:#fffdf8;min-height:106px;padding:10px;cursor:pointer;overflow-wrap:anywhere}
+  .exam-day[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+  .exam-day.complete{background:var(--thu)}
+  .exam-day strong,.exam-day span{display:block;margin-bottom:5px}
+  .exam-day small{font-size:.9rem;color:var(--ink-soft)}
+  .exam-detail{margin-top:22px;border-top:1px dashed var(--line);padding-top:18px}
+  .exam-detail h3{font-size:1.2rem;margin-bottom:16px}
+  .exam-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .exam-subject label{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:1rem}
+  .exam-subject input[type="checkbox"]{width:20px;height:20px;accent-color:var(--accent)}
+  .exam-detail input:not([type="checkbox"]){width:100%;min-width:0;font:inherit;font-size:1rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fffdf8;color:var(--ink)}
+  .exam-records{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  .exam-records label{display:grid;gap:8px;font-size:1rem}
+  .exam-caption{font-size:1rem;color:var(--ink-soft);line-height:1.7;margin-bottom:16px}
+  @media(max-width:650px){.exam-grid{gap:4px}.exam-day{min-height:90px;padding:7px 4px;font-size:.94rem}.exam-day small{font-size:.8rem}.exam-fields,.exam-records{grid-template-columns:1fr}.exam-weekday{padding:4px 0}.exam-blank{display:none}.exam-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.exam-weekday{display:none}.exam-day{min-height:86px}.exam-day strong{display:inline;margin-right:8px}}
+
 </style>
 </head>
 <body>
@@ -274,8 +299,12 @@
     <div class="save-hint" id="saveHint"></div>
   </header>
 
+  <div class="view-switch" role="tablist" aria-label="讀書計畫檢視">
+    <button id="scheduleTab" role="tab" aria-selected="true" aria-controls="schedulePanel" type="button">課表</button>
+    <button id="examTab" role="tab" aria-selected="false" aria-controls="examPanel" type="button">考古題行事曆</button>
+  </div>
   <!-- 課表 -->
-  <section class="card">
+  <section class="card" id="schedulePanel" role="tabpanel" aria-labelledby="scheduleTab">
     <div class="tape"></div>
     <h2><span class="dot"></span>每週課表</h2>
     <div class="scroller">
@@ -290,6 +319,15 @@
         <tbody id="ttBody"></tbody>
       </table>
     </div>
+  </section>
+
+  <section class="card" id="examPanel" role="tabpanel" aria-labelledby="examTab" hidden>
+    <div class="tape pink"></div>
+    <h2>考古題行事曆</h2>
+    <p class="exam-caption">2026/12/14～2027/1/20 · 每天一回，共 38 回。點選日期，記錄三科進度與成績。</p>
+    <div class="exam-top"><div class="exam-months"><button type="button" data-exam-month="2026-12" aria-pressed="true">2026 年 12 月</button><button type="button" data-exam-month="2027-01" aria-pressed="false">2027 年 1 月</button></div><span id="examProgress" aria-live="polite"></span></div>
+    <div class="exam-grid" id="examGrid" aria-label="每日考古題"></div>
+    <div class="exam-detail"><h3 id="examTitle"></h3><div id="examFields"></div></div>
   </section>
 
   <!-- 待辦 -->
@@ -383,6 +421,7 @@ async function load(){
   }catch(e){/* 尚無資料 */}
   state.schedule={...DEFAULT_SCHEDULE,...(state.schedule||{})};
   if(!Array.isArray(state.linkList))state.linkList=[];
+  if(!state.examRecords||typeof state.examRecords!=="object")state.examRecords={};
   render();
 }
 function scheduleSave(){
@@ -512,7 +551,7 @@ document.getElementById("addLink").addEventListener("click",addLinkEntry);
 linkUrl.addEventListener("keydown",e=>{if(e.key==="Enter")addLinkEntry();});
 linkName.addEventListener("keydown",e=>{if(e.key==="Enter")linkUrl.focus();});
 
-function render(){buildTimetable();buildTodos();buildLinks();wk.value=state.weekly||"";fn.value=state.notes||"";}
+function render(){buildExamCalendar();buildExamDetail();buildTimetable();buildTodos();buildLinks();wk.value=state.weekly||"";fn.value=state.notes||"";}
 
 /* ── 每日一句 ── */
 const QUOTES=[
@@ -528,6 +567,58 @@ let qi=Math.floor(Math.random()*QUOTES.length);
 function showQuote(){qBox.innerHTML=QUOTES[qi][0]+"<small>"+QUOTES[qi][1]+"　·　點我換一句</small>";}
 qBox.addEventListener("click",()=>{qi=(qi+1)%QUOTES.length;showQuote();});
 showQuote();
+
+
+/* 考古題行事曆：沿用原本的儲存資料，不更動課表與待辦 */
+const EXAM_SUBJECTS=[["software","軟體"],["hardware","硬體"],["math","數學"]];
+const EXAM_PLAN=[["交大",105],["交大",106]];
+for(let year=107;year<=115;year++)for(const school of ["交大","台大","成大","中央"])EXAM_PLAN.push([school,year]);
+const EXAM_DAYS=EXAM_PLAN.map(([school,year],i)=>({date:new Date(Date.UTC(2026,11,14+i)).toISOString().slice(0,10),school,year}));
+let examMonth="2026-12",examSelected=EXAM_DAYS[0].date;
+const scheduleTab=document.getElementById("scheduleTab"),examTab=document.getElementById("examTab");
+function selectPlannerView(exam){
+  scheduleTab.setAttribute("aria-selected",String(!exam));examTab.setAttribute("aria-selected",String(exam));
+  scheduleTab.tabIndex=exam?-1:0;examTab.tabIndex=exam?0:-1;
+  document.getElementById("schedulePanel").hidden=exam;document.getElementById("examPanel").hidden=!exam;
+}
+scheduleTab.addEventListener("click",()=>selectPlannerView(false));examTab.addEventListener("click",()=>selectPlannerView(true));
+for(const tab of [scheduleTab,examTab])tab.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();const exam=e.key==="End"?true:e.key==="Home"?false:tab===scheduleTab;selectPlannerView(exam);(exam?examTab:scheduleTab).focus();}});
+examTab.tabIndex=-1;
+function examRecord(date=examSelected){return (state.examRecords||{})[date]||{};}
+function saveExam(key,value){state.examRecords={...(state.examRecords||{}),[examSelected]:{...examRecord(),[key]:value}};scheduleSave();buildExamCalendar();}
+function buildExamCalendar(){
+  const grid=document.getElementById("examGrid");grid.replaceChildren();
+  for(const name of DAYS){const label=document.createElement("div");label.className="exam-weekday";label.textContent=name;grid.append(label);}
+  const days=EXAM_DAYS.filter(d=>d.date.startsWith(examMonth));
+  const first=new Date(days[0].date+"T12:00:00").getDay();
+  for(let i=0;i<(first+6)%7;i++){const blank=document.createElement("div");blank.className="exam-blank";blank.setAttribute("aria-hidden","true");grid.append(blank);}
+  for(const d of days){
+    const record=examRecord(d.date),n=EXAM_SUBJECTS.filter(([k])=>record[k+"Done"]).length;
+    const b=document.createElement("button");b.type="button";b.className="exam-day"+(n===3?" complete":"");b.setAttribute("aria-pressed",String(d.date===examSelected));b.setAttribute("aria-label",d.date+" "+d.school+" "+d.year+"年，完成 "+n+"/3 科");
+    const date=document.createElement("strong");date.textContent=Number(d.date.slice(5,7))+"/"+Number(d.date.slice(8));
+    const title=document.createElement("span");title.textContent=d.school+" "+d.year;
+    const status=document.createElement("small");status.textContent=n===3?"✓ 三科完成":n+"/3 科完成";
+    b.append(date,title,status);b.addEventListener("click",()=>{examSelected=d.date;buildExamCalendar();buildExamDetail();});grid.append(b);
+  }
+  const completed=EXAM_DAYS.filter(d=>EXAM_SUBJECTS.every(([k])=>examRecord(d.date)[k+"Done"])).length;
+  document.getElementById("examProgress").textContent="完成 "+completed+" / 38 回";
+  document.querySelectorAll("[data-exam-month]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.examMonth===examMonth)));
+}
+function buildExamDetail(){
+  const day=EXAM_DAYS.find(d=>d.date===examSelected),fields=document.getElementById("examFields");
+  document.getElementById("examTitle").textContent=day.date+" ｜ "+day.school+" "+day.year+" 年";fields.replaceChildren();
+  const subjects=document.createElement("div");subjects.className="exam-fields";
+  for(const [key,name] of EXAM_SUBJECTS){
+    const box=document.createElement("div");box.className="exam-subject";
+    const label=document.createElement("label"),cb=document.createElement("input");cb.type="checkbox";cb.checked=!!examRecord()[key+"Done"];cb.addEventListener("change",()=>saveExam(key+"Done",cb.checked));label.append(cb,document.createTextNode(name+"完成"));
+    const scoreLabel=document.createElement("label");scoreLabel.textContent=name+"成績";scoreLabel.htmlFor="exam-"+key;
+    const score=document.createElement("input");score.id="exam-"+key;score.type="number";score.min="0";score.step="any";score.placeholder="尚未紀錄";score.value=examRecord()[key+"Score"]??"";score.addEventListener("input",()=>{if(score.validity.valid)saveExam(key+"Score",score.value);});box.append(label,scoreLabel,score);subjects.append(box);
+  }
+  const records=document.createElement("div");records.className="exam-records";
+  for(const [key,title] of [["admitted","正取紀錄"],["waitlisted","備取紀錄"]]){const label=document.createElement("label");label.textContent=title;const input=document.createElement("input");input.type="text";input.maxLength=200;input.placeholder="分數、名次或備註";input.value=examRecord()[key]||"";input.addEventListener("input",()=>saveExam(key,input.value));label.append(input);records.append(label);}
+  fields.append(subjects,records);
+}
+document.querySelectorAll("[data-exam-month]").forEach(b=>b.addEventListener("click",()=>{examMonth=b.dataset.examMonth;examSelected=EXAM_DAYS.find(d=>d.date.startsWith(examMonth)).date;buildExamCalendar();buildExamDetail();}));
 
 load();
 </script>
